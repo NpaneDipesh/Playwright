@@ -1,12 +1,10 @@
 import { Page, expect } from '@playwright/test';
 
-export class CampaignPage {
+export class UGCCampaignPage {
   constructor(private page: Page) {}
 
-
-
   async selectCampaignType() {
-    const firstCard = this.page.locator('.flex.items-start').first();
+    const firstCard = this.page.locator("//span[normalize-space()='UGC Campaign']").first();
     await expect(firstCard).toBeVisible();
     await firstCard.click();
 
@@ -40,9 +38,9 @@ export class CampaignPage {
     await expect(nextMonthBtn).toBeVisible();
     await nextMonthBtn.click();
 
-    const nextMonthBtn2 = this.page.locator("(//button[@aria-label='Go to the Next Month'])[1]");
-    await expect(nextMonthBtn2).toBeVisible();
-    await nextMonthBtn2.click();
+    // const nextMonthBtn2 = this.page.locator("(//button[@aria-label='Go to the Next Month'])[1]");
+    // await expect(nextMonthBtn2).toBeVisible();
+    // await nextMonthBtn2.click();
 
     const date28 = this.page.locator("//button[normalize-space()='28']");
     // await expect(date28).toBeVisible();
@@ -84,54 +82,57 @@ export class CampaignPage {
     await expect(creatorSearch).toBeVisible();
     await creatorSearch.fill('dipesh neupane');
     await creatorSearch.press('Enter');
-// await this.page.waitForTimeout(25000);
+    
+    console.log('Waiting for search results to load...');
+    
     const selectCreatorBtn = this.page.locator("(//button[@value='on'])[1]");
-    await expect(selectCreatorBtn).toBeVisible();
+    // Increase timeout to wait for search results
+    await expect(selectCreatorBtn).toBeVisible({ timeout: 25000 });
+    console.log('Creator found');
+    
     await selectCreatorBtn.click();
-
+  
     const continueBtn = this.page.getByTestId('continue-btn');
-    await expect(continueBtn).toBeVisible();
+    await expect(continueBtn).toBeVisible({ timeout: 10000 });
     await continueBtn.click();
   }
 
   async addReward() {
-    const addRewardBtn = this.page.locator("//button[@aria-label='Add additional reward']");
-    await expect(addRewardBtn).toBeVisible();
-    await addRewardBtn.click();
+    const cashreward = this.page.locator("//input[@placeholder='0.00']");
+    await expect(cashreward).toBeVisible();
+    await cashreward.fill('100');
 
-    const cashOption = this.page.locator("//button[@id='checkbox-modal-Cash']//div");
-    await expect(cashOption).toBeVisible();
-    await cashOption.click();
-
-    const amountInput = this.page.locator("//input[@id='offer-amount-input']");
-    await expect(amountInput).toBeVisible();
-    await amountInput.fill('100');
-
-    const doneBtn = this.page.getByTestId('add-reward-done-button');
-    await expect(doneBtn).toBeVisible();
-    await doneBtn.click();
-
+    const addproduct = this.page.getByTestId("product-switch-0");
+    await expect(addproduct).toBeVisible();
+    await addproduct.click();
+    await this.page.getByTestId("ship-product-name-input").click();
+    await this.page.getByTestId("ship-product-name-input").fill('product name');
+    await this.page.getByTestId("ship-product-url-input").click();
+    await this.page.getByTestId("ship-product-url-input").fill('https://example.com/app');
+    await this.page.getByTestId("ship-product-worth-currency-trigger").click();
+    await this.page.getByText('USD', { exact: true }).click();
+    await this.page.getByTestId('ship-product-worth-input').click();
+    await this.page.getByTestId('ship-product-worth-input').fill('100');
+    await this.page.getByTestId("add-reward-done-button").click();
   }
-  async publishCampaignPayLater() {
-    const continuebtn2 = this.page.locator("(//button[normalize-space()='Continue'])[1]");
-    await expect(continuebtn2).toBeVisible();
-    await continuebtn2.click();
 
-    const launchBtn = this.page.getByTestId('launch-campaign-btn');
-    await expect(launchBtn).toBeVisible();
-    await launchBtn.click();
+  
+  async publishCampaign() {
+    const continuebtn = this.page.getByTestId("publish-btn");
+    await expect(continuebtn).toBeVisible();
+    await continuebtn.click();
 
-    // const startDate = this.page.getByText('Campaign Start DateChoose');
-    // await expect(startDate).toBeVisible();
-    // await startDate.click();
+    const publishBtn = this.page.getByTestId('launch-campaign-btn');
+    await expect(publishBtn).toBeVisible();
+    await publishBtn.click();
 
-    // const payLater = this.page.getByText('Pay Later');
-    // await expect(payLater).toBeVisible();
-    // await payLater.click();
+    const CreatorInvitationManagement = this.page.locator("//label[normalize-space()='Manual']");
+    await expect(CreatorInvitationManagement).toBeVisible();
+    await CreatorInvitationManagement.click();
 
-    const nameInput = this.page.getByTestId('campaign-name-input');
-    await expect(nameInput).toBeVisible();
-    await nameInput.fill('new camp automation');
+    const campaignname = this.page.getByTestId('campaign-name-input');
+    await expect(campaignname).toBeVisible();
+    await campaignname.fill('new camp automation');
 
     const finalPublish = this.page.locator("(//button[@data-testid='campaign-launch-publish'])[1]");
     await expect(finalPublish).toBeVisible();
@@ -140,47 +141,12 @@ export class CampaignPage {
 
   async verifyCampaignSuccess() {
 
-    await this.page.waitForURL('https://qa.veel.dev/campaigns/onboarding/**');
+    const gotodashboard = this.page.getByTestId("go-to-dashboard-btn");
+    await expect(gotodashboard).toBeVisible();
+    await gotodashboard.click();
+
   
-    // const successMsg = this.page.locator("//p[normalize-space()='Your campaign is now live']");
-    // await expect(successMsg).toBeVisible({ timeout: 10000 });
-  
-    // const gotodashboard = this.page.locator("(//span[normalize-space()='Go to Dashboard'])[1]");
-    // await expect(gotodashboard).toBeVisible();
-    // await gotodashboard.click();
   }
 
-  async publishCampaignPayNow() {
-    const continuebtn2 = this.page.locator("(//button[normalize-space()='Continue'])[1]");
-    await expect(continuebtn2).toBeVisible();
-    await continuebtn2.click();
-
-    const launchBtn = this.page.getByTestId('launch-campaign-btn');
-    await expect(launchBtn).toBeVisible();
-    await launchBtn.click();
-
-    const nameInput = this.page.getByTestId('campaign-name-input');
-    await expect(nameInput).toBeVisible();
-    await nameInput.fill('new camp automation');
-
-    const continuebtn = this.page.locator("//button[@data-testid='campaign-launch-publish']");
-    await expect(continuebtn).toBeVisible();
-    await continuebtn.click();
-
-    const finalPublish = this.page.locator("(//button[@data-testid='campaign-launch-publish'])[1]");
-    await expect(finalPublish).toBeVisible();
-    await finalPublish.click();
-
-    await this.page.waitForURL('https://qa.veel.dev/campaigns/onboarding/**');
-
-    // const successMsg = this.page.locator("//p[normalize-space()='Your campaign is now live']");
-    // await successMsg.waitFor({ state: 'visible', timeout: 10000 });
-    // await expect(successMsg).toBeVisible();
-    
-
-    // const gotodashboard = this.page.locator("//span[normalize-space()='Go to Dashboard']");
-    // await expect(gotodashboard).toBeVisible();
-    // await gotodashboard.click();
-  }
 }
 

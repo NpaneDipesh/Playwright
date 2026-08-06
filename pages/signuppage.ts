@@ -4,35 +4,52 @@ import { Page, expect } from "@playwright/test";
 export class SignUpPage {
     constructor(private page: Page) {}
 
-async signupwithemail(){
-    const signupwithemailbtn = this.page.getByTestId("sign-up-with-third-party-email");
-    await expect(signupwithemailbtn).toBeVisible(); 
-    await signupwithemailbtn.click();
+    async goToAuthPage() {
+        await this.page.goto('https://qa.veel.dev/users/auth', {
+          waitUntil: 'domcontentloaded',
+        });
+      }
+
+// async signupwithemail(){
+//     const signupwithemailbtn = this.page.getByTestId("sign-up-with-third-party-email");
+//     await expect(signupwithemailbtn).toBeVisible(); 
+//     await signupwithemailbtn.click();
+// }
+
+async fillSignupForm(
+    email: string,
+    fullname: string,
+    password: string
+) {
+    // Enter email
+    await this.page.getByTestId('auth-input-email').fill(email);
+
+    // Continue to signup details modal
+    await this.page.getByTestId('auth-button-continue').click();
+
+    // Fill signup details
+    await this.page.getByTestId('signup-field-fullname').click();
+
+    await this.page
+        .getByLabel('Full Name')
+        .fill(fullname);
+   
+
+    await this.page
+        .locator('#signup-input-password')
+        .fill(password);
+
+    // Select country
+    await this.page
+        .getByTestId('signup-select-country-trigger')
+        .click();
+
+    await this.page.keyboard.type('u');
+
+    await this.page
+        .getByText('United States', { exact: true })
+        .click();
 }
-
-async fillSignupForm(fullname: string, email: string, password: string, confirmPassword: string) {
-    const fullNameInput = this.page.locator("//input[@id='signup-input-fullname']");
-    await expect(fullNameInput).toBeVisible();
-    await fullNameInput.fill(fullname);
-
-    const emailInput = this.page.locator("//input[@id='signup-input-email']");
-    await expect(emailInput).toBeVisible();
-    await emailInput.fill(email);   
-
-    const passwordInput = this.page.locator("//input[@id='signup-input-password']");
-    await expect(passwordInput).toBeVisible();
-    await passwordInput.fill(password); 
-
-
-    const confirmPasswordInput = this.page.locator("//input[@id='signup-input-confirm-password']");
-    await expect(confirmPasswordInput).toBeVisible();
-    await confirmPasswordInput.fill(confirmPassword); 
-
-    const signupbtn = this.page.locator("//button[@type='submit']");
-    await expect(signupbtn).toBeVisible();
-    await signupbtn.click();
-}
-
 async enterVerificationCode(code: string) {
     const verificationCodeInput = this.page.locator("(//input[@autocomplete='one-time-code'])[1]");
     await expect(verificationCodeInput).toBeVisible();

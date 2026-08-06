@@ -4,30 +4,22 @@ export class DashboardPage {
   constructor(private page: Page) {}
 
   async goToCampaignDashboard() {
-    await this.page.goto('https://qa.veel.dev/campaigns/dashboard', {
-      waitUntil: 'domcontentloaded',
-    });
+    await this.page.waitForURL('**/campaigns/dashboard**', { timeout: 30000 });
+    await this.page.goto('https://qa.veel.dev/campaigns/all', { waitUntil: 'domcontentloaded', timeout: 30000 });
   }
-
-async opensidenav() {
-  const sideNav = this.page.locator("//div[@data-sidebar='sidebar']");
-  await expect(sideNav).toBeVisible();
-  await sideNav.click();
-
-  const selectcampaign = this.page.locator("//span[normalize-space()='Campaigns']");
-  await expect(selectcampaign).toBeVisible();
-  await selectcampaign.click();
-}
   async createCampaign() {
-    // await this.page.waitForTimeout(10000);
-    const createCampaignButton = this.page.locator("(//button[@data-testid='float-button-trigger'])[1]");
-    // await expect(createCampaignButton).toBeVisible();
-    await createCampaignButton.click();
-
-    const campaignButton = this.page
-      .getByTestId('float-button-group')
-      .getByRole('button', { name: 'Campaign' });
-    // await expect(campaignButton).toBeVisible();
-    await campaignButton.click();
-}}
-
+    const triggerBtn = this.page.locator("//button[@data-testid='float-button-trigger']").first();
+    await triggerBtn.click();
+    console.log('Clicked float-button trigger');
+    
+    await this.page.waitForTimeout(500);
+  
+    // Wait for the "Campaign" button to become visible (remove hidden class)
+    const campaignBtn = this.page.locator("//button[@data-testid='float-button'][1]").filter({ hasText: 'Campaign' });
+    await expect(campaignBtn).toBeVisible({ timeout: 10000 });
+    console.log('Campaign button is now visible');
+    
+    await campaignBtn.click();
+    console.log('Clicked Campaign button');
+  }
+}

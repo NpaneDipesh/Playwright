@@ -9,15 +9,15 @@ export class HomePage {
     });
   }
 
-  async goToBusinessLogin() {
-    const dropdown = this.page.getByTestId('dropdown-trigger');
-    await expect(dropdown).toBeVisible();
-    await dropdown.click();
+  // async goToBusinessLogin() {
+  //   const dropdown = this.page.getByTestId('dropdown-trigger');
+  //   await expect(dropdown).toBeVisible();
+  //   await dropdown.click();
 
-    const businessLink = this.page.getByRole('link', { name: 'For Business' });
-    await expect(businessLink).toBeVisible();
-    await businessLink.click();
-  }
+  //   const businessLink = this.page.getByRole('link', { name: 'For Business' });
+  //   await expect(businessLink).toBeVisible();
+  //   await businessLink.click();
+  // }
 
   async GetStarted() {
     const getStartedLink = this.page.locator("//a[@data-testid='business-signup']");
@@ -30,8 +30,6 @@ export class HomePage {
     const explorePlanLink = this.page.locator("//a[normalize-space()='Explore our plans and sign up']");
     await expect(explorePlanLink).toBeVisible();
     await explorePlanLink.click();
-
-
   }
 
   async selectProPlan() {
